@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Cara Isi Saldo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --c-bg: #f3f6f9;
+        --c-text: #1a1f2c;
+        --device-width: 340px; 
+        --device-aspect: 9 / 19.5;
+        --device-radius: 52px; 
+        --screen-radius: 42px; 
+        --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+
+    body {
+        margin: 0; padding: 0;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background-color: var(--c-bg);
+        background-image: 
+            radial-gradient(circle at 50% 0%, rgba(0, 102, 255, 0.08) 0%, transparent 60%),
+            linear-gradient(180deg, #ffffff 0%, #f0f4f8 100%);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    /* --- TEKS PANDUAN --- */
+    .header-zone {
+        position: relative; z-index: 10; width: 90%; max-width: 420px; height: 80px;
+        display: flex; align-items: center; justify-content: center; text-align: center; margin-bottom: 2vh;
+    }
+    .guide-text {
+        position: absolute; width: 100%; font-size: clamp(1.05rem, 4vw, 1.2rem);
+        font-weight: 800; line-height: 1.4; color: var(--c-text); letter-spacing: -0.01em;
+        opacity: 0; transform: translateY(15px); transition: all 0.5s var(--ease-smooth); will-change: transform, opacity;
+    }
+    .guide-text.active { opacity: 1; transform: translateY(0); }
+
+    /* --- HP FRAME --- */
+    .phone-stage {
+        width: var(--device-width); aspect-ratio: var(--device-aspect); max-width: 90vw; max-height: 80vh; 
+        position: relative; opacity: 0; transform: translateY(40px) scale(0.92);
+        animation: introPop 1.2s var(--ease-spring) forwards; animation-delay: 0.1s; transform-style: preserve-3d;
+    }
+    @keyframes introPop { to { opacity: 1; transform: translateY(0) scale(1); } }
+    .phone-body {
+        width: 100%; height: 100%; background: linear-gradient(to bottom right, #2a2a2a, #000000, #1a1a1a);
+        border-radius: var(--device-radius); padding: 11px; position: relative;
+        box-shadow: inset 0 0 3px 1px rgba(255,255,255,0.15), 0 30px 60px -15px rgba(0,0,0,0.5), 0 10px 25px -5px rgba(0,0,0,0.3); z-index: 2;
+    }
+    .btn-hw { 
+        position: absolute; background: linear-gradient(to right, #2a2a2a, #0a0a0a);
+        border-radius: 4px 0 0 4px; width: 4px; z-index: 0; left: -4px; box-shadow: inset -1px 0 1px rgba(255,255,255,0.15);
+    }
+    .btn-vol-up { top: 100px; height: 45px; } .btn-vol-down { top: 155px; height: 45px; }
+    .btn-pwr { left: auto; right: -4px; top: 110px; height: 70px; border-radius: 0 4px 4px 0; background: linear-gradient(to left, #2a2a2a, #0a0a0a); box-shadow: inset 1px 0 1px rgba(255,255,255,0.15); }
+    .screen {
+        width: 100%; height: 100%; background: #000; border-radius: var(--screen-radius);
+        overflow: hidden; position: relative; transform: translateZ(0); box-shadow: inset 0 0 0 2px rgba(0,0,0,1);
+    }
+    .notch-container {
+        position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 30px; width: 120px; background-color: #000;
+        border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; z-index: 30; display: flex; align-items: center; justify-content: center; pointer-events: none;
+    }
+    .home-bar {
+        position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 35%; height: 5px; background-color: rgba(255,255,255,0.5); border-radius: 10px; z-index: 30; pointer-events: none;
+    }
+
+    /* --- VIDEO CONTAINER --- */
+    .video-wrapper { 
+        width: 100%; height: 100%; position: relative; cursor: pointer;
+        background-color: #000; /* Warna dasar jika video loading */
+    }
+    
+    /* Ganti iframe dengan video tag native */
+    video {
+        width: 100%; height: 100%; 
+        object-fit: cover; /* Agar video memenuhi layar HP */
+        display: block;
+    }
+
+    /* --- OVERLAY PLAY BUTTON (Opsional - Agar user tau bisa diklik) --- */
+    .play-overlay {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        width: 60px; height: 60px; background: rgba(0,0,0,0.4); border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        backdrop-filter: blur(4px); transition: opacity 0.3s; pointer-events: none;
+    }
+    .play-icon {
+        width: 0; height: 0; 
+        border-top: 10px solid transparent; border-bottom: 10px solid transparent;
+        border-left: 18px solid #fff; margin-left: 4px;
+    }
+    .video-wrapper.playing .play-overlay { opacity: 0; }
+
+</style>
+</head>
+<body>
+
+    <div class="header-zone">
+        <div id="textLabel" class="guide-text active">Memuat Video...</div>
+    </div>
+
+    <div class="phone-stage">
+        <div class="btn-hw btn-vol-up"></div> <div class="btn-hw btn-vol-down"></div> <div class="btn-hw btn-pwr"></div>
+        <div class="phone-body">
+            <div class="screen">
+                <div class="notch-container">
+                   <div style="width: 40px; height: 6px; background: #1a1a1a; border-radius: 4px; margin-right: 6px;"></div> 
+                   <div style="width: 10px; height: 10px; background: #1a1a1b; border-radius: 50%; box-shadow: inset 0 0 2px rgba(255,255,255,0.1);"></div>
+                </div>
+                <div class="home-bar"></div>
+                
+                <div class="video-wrapper" id="videoContainer">
+                    
+                    <video id="myVideo" playsinline preload="auto">
+                        <source src="tutorial.mp4" type="video/mp4">
+                        Browser Anda tidak mendukung video.
+                    </video>
+
+                    <div class="play-overlay">
+                        <div class="play-icon"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+<script>
+    /* --- CONFIG TIMELINE --- */
+    const CONFIG = {
+        timeline: [
+            { s: 0, e: 5, t: "Langkah 1: Buka Menu Isi Saldo di Beranda" },
+            { s: 5, e: 8, t: "Langkah 2: Pilih Metode Pembayaran Transfer Bank" },
+            { s: 8, e: 10, t: "" },
+            { s: 10, e: 19, t: "Langkah 3: Masukkan Nominal Aktivasi" },
+            { s: 19, e: 25, t: "Langkah 4: Transfer Ke Rekening Tertera" },
+            { s: 25, e: 38, t: "Langkah 5: Upload Bukti & Konfirmasi" }
+        ]
+    };
+
+    /* --- DOM ELEMENTS --- */
+    const video = document.getElementById('myVideo');
+    const container = document.getElementById('videoContainer');
+    const textLabel = document.getElementById('textLabel');
+    let currentTextMsg = "";
+
+    /* --- 1. LOGIKA PLAY / PAUSE (Tap di mana saja pada layar HP) --- */
+    container.addEventListener('click', () => {
+        if (video.paused) {
+            video.play();
+            container.classList.add('playing');
+            updateText("Memutar Tutorial...");
+        } else {
+            video.pause();
+            container.classList.remove('playing');
+            updateText("Video Dijeda ||");
+        }
+    });
+
+    /* --- 2. LOGIKA SINKRONISASI TEKS (Time Update) --- */
+    video.addEventListener('timeupdate', () => {
+        const t = video.currentTime;
+        const step = CONFIG.timeline.find(x => t >= x.s && t < x.e);
+        
+        if (step && step.t !== currentTextMsg) {
+            updateText(step.t);
+        }
+    });
+
+    /* --- 3. RESET SAAT SELESAI --- */
+    video.addEventListener('ended', () => {
+        container.classList.remove('playing');
+        updateText("Selesai. Tap layar untuk ulangi ↺");
+        // video.currentTime = 0; // Opsional: Balik ke awal otomatis
+    });
+
+    /* --- 4. FUNGSI UPDATE TEXT (Animasi) --- */
+    function updateText(msg) {
+        if (currentTextMsg === msg) return;
+        currentTextMsg = msg;
+        
+        textLabel.classList.remove('active');
+        textLabel.style.transform = "translateY(15px)";
+        
+        setTimeout(() => {
+            textLabel.innerText = msg;
+            textLabel.classList.add('active');
+            textLabel.style.transform = "translateY(0)";
+        }, 300);
+    }
+
+    /* --- INISIALISASI --- */
+    window.onload = () => {
+        updateText("Silakan Tap Layar untuk Memutar ▶");
+    };
+
+</script>
+</body>
+</html>
